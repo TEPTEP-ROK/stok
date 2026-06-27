@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>TP STORE RSS STOK</title>
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: #111827;
+            --bg-input: #1f2937;
+            --accent: #f59e0b; /* Emas Khas RoK */
+            --accent-hover: #d97706;
+            --text-light: #f3f4f6;
+            --text-muted: #9ca3af;
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: #374151;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-light); padding: 15px; min-height: 100vh; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        
+        /* Header & Title */
+        h1, h2, h3 { color: var(--accent); font-weight: 700; margin-bottom: 10px; letter-spacing: 0.5px; }
+        .brand-header { text-align: center; margin-bottom: 25px; padding: 20px; background: linear-gradient(135deg, #1e1b4b, #111827); border-radius: 16px; border: 1px solid var(--accent); box-shadow: 0 4px 20px rgba(245, 158, 11, 0.15); }
+        .brand-header p { color: var(--text-muted); font-size: 14px; margin-top: 5px; }
+
+        .hidden { display: none !important; }
+        
+        /* Card Styles UI Premium */
+        .card { background: var(--bg-card); padding: 20px; border-radius: 14px; margin-bottom: 20px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+        
+        /* Grid Responsif (PC otomatis membagi kolom, HP otomatis vertikal) */
+        .grid-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        label { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        /* Input & Select Responsive Layout */
+        input, select { background: var(--bg-input); border: 1px solid var(--border); padding: 12px; border-radius: 8px; color: white; font-size: 15px; transition: all 0.2s; width: 100%; }
+        input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2); }
+        
+        /* Button Style */
+        .btn { background: var(--accent); color: #0b0f19; font-weight: 700; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; transition: all 0.2s; width: 100%; text-align: center; text-transform: uppercase; letter-spacing: 0.5px; }
+        .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #059669; }
+        .btn-secondary { background: #4b5563; color: white; }
+        .btn-secondary:hover { background: #374151; }
+        .btn-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 15px; }
+        
+        /* Table Responsive */
+        .table-responsive { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); margin-top: 15px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; min-width: 600px; }
+        th, td { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+        th { background: #1f2937; color: var(--accent); font-weight: 700; font-size: 13px; text-transform: uppercase; }
+        td { font-size: 15px; background: var(--bg-card); }
+        tr:hover td { background: #1f2937; }
+        
+        /* Dashboard Stats Grid */
+        .grid-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        @media(min-width: 600px) { .grid-stats { grid-template-columns: repeat(4, 1fr); gap: 15px; } }
+        .stat-box { background: #1f2937; padding: 15px; border-radius: 10px; text-align: center; border-left: 4px solid var(--accent); }
+        .stat-box h4 { font-size: 12px; color: var(--text-muted); text-transform: uppercase; }
+        .stat-box p { font-size: 20px; font-weight: 800; color: white; margin-top: 5px; }
+
+        /* Menu KD List */
+        .kd-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 20px; }
+        .kd-item { background: var(--bg-card); border: 2px solid var(--border); padding: 18px; border-radius: 10px; text-align: center; cursor: pointer; font-size: 16px; font-weight: 700; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .kd-item:hover { border-color: var(--accent); background: #1f2937; transform: scale(1.02); }
+        
+        /* Loading Screen & Lock Screen */
+        #loading-screen, #lock-screen { position: fixed; top:0; left:0; width:100%; height:100%; background: #0b0f19; display:flex; flex-direction: column; justify-content:center; align-items:center; z-index:9999; font-size:18px; color:var(--accent); font-weight:bold; text-align: center; padding: 20px; }
+        
+        /* Penyesuaian khusus tombol kecil */
+        .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 6px; width: auto; }
+    </style>
+</head>
+<body>
+
+<div id="lock-screen" class="hidden">
+    <div class="card" style="max-width: 400px; width: 100%; text-align: center;">
+        <h1 style="font-size: 24px; margin-bottom: 15px;">🔐 TP STORE RSS STOK</h1>
+        <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 14px;">Masukkan Password Akses Utama</p>
+        <input type="password" id="app-password-input" placeholder="Password seumur hidup..." style="text-align: center; margin-bottom: 15px;">
+        <button class="btn" onclick="verifikasiAksesUtama()">Masuk Aplikasi</button>
+    </div>
+</div>
+
+<div id="loading-screen">🔄 TP STORE - Menghubungkan Ke Database Online...</div>
+
+
+<div id="app-content" class="container hidden">
+    
+    <div id="menu-utama">
+        <div class="brand-header">
+            <h1>👑 TP STORE RSS STOK</h1>
+            <p>Manajemen Stok Kurir Real-Time & Kalkulator Bagi Adil Per 1M</p>
+        </div>
+        <div class="card">
+            <h2>Tambah Kingdom (KD) Baru</h2>
+            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 10px;">*Memerlukan Password Admin khusus.</p>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="new-kd-name" placeholder="Contoh: KD 3990" style="flex: 1;">
+                <button class="btn" style="width: auto;" onclick="tambahKD()">➕ Tambah KD</button>
+            </div>
+            <div class="kd-list" id="daftar-kd"></div>
+        </div>
+    </div>
+
+    <div id="detail-kd" class="hidden">
+        <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-color: var(--accent);">
+            <h1 id="active-kd-title" style="margin-bottom: 0;">Kingdom: -</h1>
+            <button class="btn btn-secondary" style="width: auto;" onclick="kembaliKeMenu()">⬅️ Menu Utama KD</button>
+        </div>
+
+        <div class="card">
+            <h2>📥 Input / Update Stok Anggota</h2>
+            <small style="color: var(--accent); display:block; margin-bottom: 10px;">*Hitungan bulat: Isi angka 1 berarti 1M, 10 berarti 10M (Tidak menerima huruf K/Ribuan).</small>
+            <div class="grid-forms">
+                <div class="form-group"><label>Nama Anggota</label><input type="text" id="stok-nama" placeholder="Contoh: Sakban"></div>
+                <div class="form-group"><label>Food (M)</label><input type="number" id="stok-food" value="0"></div>
+                <div class="form-group"><label>Wood (M)</label><input type="number" id="stok-wood" value="0"></div>
+                <div class="form-group"><label>Stone (M)</label><input type="number" id="stok-stone" value="0"></div>
+                <div class="form-group"><label>Gold (M)</label><input type="number" id="stok-gold" value="0"></div>
+            </div>
+            <button class="btn" onclick="simpanStokAnggota()">💾 Simpan / Update Stok Online</button>
+        </div>
+
+        <div class="card">
+            <h2>👥 Daftar Stok Anggota</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>Nama</th><th>Food</th><th>Wood</th><th>Stone</th><th>Gold</th><th>Tanggal Update</th><th>Aksi</th></tr>
+                    </thead>
+                    <tbody id="tabel-stok-body"></tbody>
+                </table>
+            </div>
+            <h3 style="margin-top: 25px; margin-bottom: 15px;">📊 Total Seluruh Stok Tersedia di KD</h3>
+            <div class="grid-stats">
+                <div class="stat-box"><h4>Total Food</h4><p id="total-food">0M</p></div>
+                <div class="stat-box"><h4>Total Wood</h4><p id="total-wood">0M</p></div>
+                <div class="stat-box"><h4>Total Stone</h4><p id="total-stone">0M</p></div>
+                <div class="stat-box"><h4>Total Gold</h4><p id="total-gold">0M</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🛒 Kalkulator List Kirim (Pesanan Buyer)</h2>
+            <div class="grid-forms">
+                <div class="form-group"><label>Butuh Food (M)</label><input type="number" id="order-food" value="0"></div>
+                <div class="form-group"><label>Butuh Wood (M)</label><input type="number" id="order-wood" value="0"></div>
+                <div class="form-group"><label>Butuh Stone (M)</label><input type="number" id="order-stone" value="0"></div>
+                <div class="form-group"><label>Butuh Gold (M)</label><input type="number" id="order-gold" value="0"></div>
+            </div>
+            <h3 style="margin-top: 15px;">💰 Atur Rate Gajian Anggota (Per 1M)</h3>
+            <div class="grid-forms">
+                <div class="form-group"><label>Rate Food (Rp)</label><input type="number" id="rate-food" value="1000"></div>
+                <div class="form-group"><label>Rate Wood (Rp)</label><input type="number" id="rate-wood" value="1000"></div>
+                <div class="form-group"><label>Rate Stone (Rp)</label><input type="number" id="rate-stone" value="1500"></div>
+                <div class="form-group"><label>Rate Gold (Rp)</label><input type="number" id="rate-gold" value="2000"></div>
+            </div>
+            <button class="btn btn-success" style="margin-top: 10px;" onclick="hitungAlokasiSamaRata()">🧮 Buat List Kirim (Bagi Adil Rata 1M)</button>
+        </div>
+
+        <div id="hasil-alokasi-section" class="card hidden" style="border-color: var(--success);">
+            <h2>⚖️ Hasil Pembagian Adil & Gaji Anggota</h2>
+            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 10px;">*Sistem otomatis membagi jatah rata per 1M bergilir agar penghasilan seimbang.</p>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>Nama Anggota</th><th>Alokasi Kirim (F/W/S/G)</th><th>Total Gaji Anda</th></tr>
+                    </thead>
+                    <tbody id="tabel-alokasi-body"></tbody>
+                </table>
+            </div>
+            <div style="margin-top: 15px; padding: 15px; background: #1f2937; border-radius: 10px; border-left: 5px solid var(--success);">
+                <h3 style="margin-bottom:0">💵 Total Semua Gaji Pembayaran: <span id="grand-total-payout" style="color: var(--success);">Rp 0</span></h3>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-success" onclick="eksekusiPotongStok()">✔️ Simpan Kiriman & Potong Stok Otomatis</button>
+                <button class="btn btn-secondary" onclick="salinListKirimSaja()">📋 Salin List Kirim Saja</button>
+                <button class="btn btn-secondary" onclick="salinListLengkap()">💰 Salin List Lengkap + Rate & Gaji</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let db = { kds: [], stok: {} };
+    let activeKD = "";
+    let hasilAlokasiGlobal = [];
+
+    // FUNGSI CEK KEAMANAN AKSES UTAMA (PASSWORD WEB 'TP21')
+    window.onload = function() {
+        if (!localStorage.getItem('tp_store_authorized')) {
+            document.getElementById('loading-screen').classList.add('hidden');
+            document.getElementById('lock-screen').classList.remove('hidden');
+        } else {
+            ambilDataSheetOnline();
+        }
+    };
+
+    function verifikasiAksesUtama() {
+        let inputPass = document.getElementById('app-password-input').value.trim();
+        if (inputPass === "TP21") {
+            localStorage.setItem('tp_store_authorized', 'true');
+            document.getElementById('lock-screen').classList.add('hidden');
+            document.getElementById('loading-screen').classList.remove('hidden');
+            ambilDataSheetOnline();
+        } else {
+            alert("❌ Password Salah! Anda tidak diizinkan masuk.");
+        }
+    }
+
+    function ambilDataSheetOnline() {
+        google.script.run.withSuccessHandler(function(data) {
+            db = data;
+            document.getElementById('loading-screen').classList.add('hidden');
+            document.getElementById('app-content').classList.remove('hidden');
+            renderKDList();
+        }).getDb();
+    }
+
+    function showLoading() { document.getElementById('loading-screen').classList.remove('hidden'); }
+    function hideLoading() { document.getElementById('loading-screen').classList.add('hidden'); }
+
+    function saveDBOnline(callback) {
+        showLoading();
+        google.script.run.withSuccessHandler(function() {
+            hideLoading();
+            if(callback) callback();
+        }).saveDb(db);
+    }
+
+    // FUNGSI TAMBAH KD UTK ADMIN (MEMINTA PASSWORD '657')
+    function tambahKD() {
+        let adminPass = prompt("Masukkan Password Khusus untuk Menambah KD Baru:");
+        if (adminPass !== "657") {
+            return alert("❌ Akses Ditolak! Password Admin Salah.");
+        }
+
+        let kdName = document.getElementById('new-kd-name').value.trim();
+        if(!kdName) return alert("Nama KD tidak boleh kosong!");
+        if(db.kds.includes(kdName)) return alert("KD ini sudah ada!");
+        
+        db.kds.push(kdName);
+        db.stok[kdName] = [];
+        document.getElementById('new-kd-name').value = "";
+        saveDBOnline(renderKDList);
+    }
+
+    function renderKDList() {
+        let container = document.getElementById('daftar-kd');
+        container.innerHTML = "";
+        if(db.kds.length === 0) {
+            container.innerHTML = "<p style='color: var(--text-muted); font-size:14px;'>Belum ada KD. Silakan tambahkan di atas.</p>";
+            return;
+        }
+        db.kds.forEach(kd => {
+            let div = document.createElement('div');
+            div.className = 'kd-item';
+            div.innerText = kd;
+            div.onclick = () => bukaKD(kd);
+            container.appendChild(div);
+        });
+    }
+
+    function bukaKD(kd) {
+        activeKD = kd;
+        document.getElementById('menu-utama').classList.add('hidden');
+        document.getElementById('detail-kd').classList.remove('hidden');
+        document.getElementById('active-kd-title').innerText = "📍 Kingdom: " + kd;
+        document.getElementById('hasil-alokasi-section').classList.add('hidden');
+        renderStokAnggota();
+    }
+
+    function kembaliKeMenu() {
+        activeKD = "";
+        document.getElementById('menu-utama').classList.remove('hidden');
+        document.getElementById('detail-kd').classList.add('hidden');
+    }
+
+    function simpanStokAnggota() {
+        let nama = document.getElementById('stok-nama').value.trim();
+        let food = parseInt(document.getElementById('stok-food').value) || 0;
+        let wood = parseInt(document.getElementById('stok-wood').value) || 0;
+        let stone = parseInt(document.getElementById('stok-stone').value) || 0;
+        let gold = parseInt(document.getElementById('stok-gold').value) || 0;
+
+        if(!nama) return alert("Nama anggota wajib diisi!");
+
+        let listStok = db.stok[activeKD] || [];
+        let indexExisting = listStok.findIndex(item => item.nama.toLowerCase() === nama.toLowerCase());
+        let tanggalNow = new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
+
+        if(indexExisting >= 0) {
+            listStok[indexExisting] = { nama, food, wood, stone, gold, tanggal: tanggalNow };
+        } else {
+            listStok.push({ nama, food, wood, stone, gold, tanggal: tanggalNow });
+        }
+
+        db.stok[activeKD] = listStok;
+        saveDBOnline(function() {
+            document.getElementById('stok-nama').value = "";
+            document.getElementById('stok-food').value = 0;
+            document.getElementById('stok-wood').value = 0;
+            document.getElementById('stok-stone').value = 0;
+            document.getElementById('stok-gold').value = 0;
+            renderStokAnggota();
+        });
+    }
+
+    function hapusAnggota(nama) {
+        if(confirm(`Hapus data stok milik ${nama}?`)) {
+            db.stok[activeKD] = db.stok[activeKD].filter(item => item.nama !== nama);
+            saveDBOnline(renderStokAnggota);
+        }
+    }
+
+    function renderStokAnggota() {
+        let tbody = document.getElementById('tabel-stok-body');
+        tbody.innerHTML = "";
+        let listStok = db.stok[activeKD] || [];
+        let tFood = 0, tWood = 0, tStone = 0, tGold = 0;
+
+        listStok.forEach(item => {
+            tFood += item.food; tWood += item.wood; tStone += item.stone; tGold += item.gold;
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${item.nama}</strong></td>
+                <td><span style="color:#60a5fa">${item.food}M</span></td>
+                <td><span style="color:#fbbf24">${item.wood}M</span></td>
+                <td><span style="color:#a78bfa">${item.stone}M</span></td>
+                <td><span style="color:#f59e0b">${item.gold}M</span></td>
+                <td style="color: var(--text-muted); font-size:13px">${item.tanggal}</td>
+                <td><button class="btn btn-secondary btn-sm" style="background: var(--danger);" onclick="hapusAnggota('${item.nama}')">❌ Hapus</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('total-food').innerText = tFood + "M";
+        document.getElementById('total-wood').innerText = tWood + "M";
+        document.getElementById('total-stone').innerText = tStone + "M";
+        document.getElementById('total-gold').innerText = tGold + "M";
+    }
+
+    // ALGORITMA ROUND ROBIN (BAGI SAMA RATA ADIL PER 1M)
+    function hitungAlokasiSamaRata() {
+        let reqFood = parseInt(document.getElementById('order-food').value) || 0;
+        let reqWood = parseInt(document.getElementById('order-wood').value) || 0;
+        let reqStone = parseInt(document.getElementById('order-stone').value) || 0;
+        let reqGold = parseInt(document.getElementById('order-gold').value) || 0;
+
+        let rFood = parseFloat(document.getElementById('rate-food').value) || 0;
+        let rWood = parseFloat(document.getElementById('rate-wood').value) || 0;
+        let rStone = parseFloat(document.getElementById('rate-stone').value) || 0;
+        let rGold = parseFloat(document.getElementById('rate-gold').value) || 0;
+
+        let listStok = JSON.parse(JSON.stringify(db.stok[activeKD] || []));
+        
+        let alokasiUser = {};
+        listStok.forEach(k => {
+            alokasiUser[k.nama] = { food: 0, wood: 0, stone: 0, gold: 0 };
+        });
+
+        function bagiAdil(reqTotal, key) {
+            let sisa = reqTotal;
+            let loopSafety = 0;
+            while(sisa > 0 && loopSafety < 10000) {
+                let adaKontribusi = false;
+                for(let i = 0; i < listStok.length; i++) {
+                    let kurir = listStok[i];
+                    let sisaStokKurir = kurir[key] - alokasiUser[kurir.nama][k
